@@ -1,0 +1,103 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Maç Simülasyonu - Simulation7</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font-family:sans-serif;background:#0d7e3f;color:white;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100vh;padding:10px;}
+h1{margin-bottom:10px;text-align:center;}
+select,button{padding:8px 12px;margin:5px;font-size:16px;border-radius:5px;}
+#result{margin-top:20px;font-size:18px;text-align:center;}
+</style>
+</head>
+<body>
+<h1>Maç Simülasyonu - Simulation7</h1>
+
+<label>Lig Seç:</label>
+<select id="league">
+  <option value="premier">Premier League</option>
+  <option value="la">La Liga</option>
+  <option value="seriea">Serie A</option>
+  <option value="bundesliga">Bundesliga</option>
+  <option value="ligue1">Ligue 1</option>
+  <option value="super">Süper Lig</option>
+</select>
+
+<label>Takım 1:</label>
+<select id="team1"></select>
+
+<label>Takım 2:</label>
+<select id="team2"></select>
+
+<button id="simulateBtn">Simülasyonu Başlat</button>
+
+<div id="result"></div>
+
+<script>
+// Takımlar ve güçleri
+const leagues = {
+  premier: {"Arsenal":87,"Aston Villa":78,"Bournemouth":74,"Brentford":76,"Brighton":80,"Chelsea":88,"Crystal Palace":76,"Everton":75,"Fulham":77,"Liverpool":92,"Luton":70,"Manchester City":95,"Manchester United":85,"Newcastle":82,"Nottingham Forest":72,"Sheffield United":70,"Tottenham":86,"West Ham":81,"Wolverhampton":79},
+  la: {"Almeria":71,"Athletic Bilbao":82,"Atletico Madrid":89,"Barcelona":92,"Celta":78,"Elche":72,"Espanyol":76,"Getafe":74,"Girona":77,"Mallorca":76,"Osasuna":77,"Real Betis":82,"Real Madrid":94,"Real Sociedad":83,"Sevilla":85,"Valencia":82,"Villarreal":84,"Rayo Vallecano":75,"Cadiz":73,"Alaves":72},
+  seriea: {"Atalanta":83,"Bologna":77,"Cremonese":72,"Empoli":75,"Fiorentina":80,"Genoa":73,"Inter":90,"Juventus":92,"Lazio":81,"Milan":88,"Napoli":87,"Roma":84,"Salernitana":72,"Sampdoria":70,"Sassuolo":79,"Spezia":71,"Torino":75,"Udinese":76,"Verona":73,"Monza":74},
+  bundesliga: {"Augsburg":76,"Bayer Leverkusen":86,"Bayern":95,"Bochum":72,"Borussia Dortmund":90,"Eintracht Frankfurt":83,"Freiburg":82,"Greuther Furth":70,"Hannover":71,"Hoffenheim":80,"Koln":78,"Mainz":77,"RB Leipzig":85,"Schalke":78,"Union Berlin":81,"VfL Wolfsburg":82,"Borussia Monchengladbach":79,"Werder Bremen":77},
+  ligue1: {"Auxerre":72,"Angers":74,"Brest":75,"Clermont":73,"Lens":81,"Lille":82,"Lorient":74,"Lyon":84,"Marseille":87,"Monaco":85,"Montpellier":78,"Nice":80,"Paris SG":94,"Reims":76,"Rennes":82,"Strasbourg":77,"Toulouse":75,"Troyes":72},
+  super: {"Adana Demirspor":78,"Alanyaspor":77,"Antalyaspor":75,"Beşiktaş":84,"Başakşehir":78,"Fenerbahçe":83,"Galatasaray":85,"Gaziantep FK":76,"Giresunspor":74,"Hatayspor":75,"Kasımpaşa":73,"Kayserispor":74,"Konyaspor":76,"Sivasspor":77,"Trabzonspor":80}
+};
+
+const leagueSelect = document.getElementById('league');
+const team1Select = document.getElementById('team1');
+const team2Select = document.getElementById('team2');
+const simulateBtn = document.getElementById('simulateBtn');
+const resultDiv = document.getElementById('result');
+
+function updateTeams(){
+  const teams = leagues[leagueSelect.value];
+  team1Select.innerHTML = '';
+  team2Select.innerHTML = '';
+  for(let t in teams){
+    const o1 = document.createElement('option'); o1.value=t; o1.textContent=t; team1Select.appendChild(o1);
+    const o2 = document.createElement('option'); o2.value=t; o2.textContent=t; team2Select.appendChild(o2);
+  }
+}
+leagueSelect.addEventListener('change',updateTeams);
+updateTeams();
+
+function simulateMatch(){
+  const t1 = team1Select.value;
+  const t2 = team2Select.value;
+  if(t1===t2){ alert("Aynı takımı seçemezsiniz!"); return; }
+
+  const t1Power = leagues[leagueSelect.value][t1];
+  const t2Power = leagues[leagueSelect.value][t2];
+
+  let t1Goals=0, t2Goals=0;
+
+  for(let i=0;i<90;i++){
+    const t1Strength = t1Power / (t1Power + t2Power);
+    const t2Strength = t2Power / (t1Power + t2Power);
+
+    // Her dakikada gol olasılığı güç oranına göre
+    const t1Chance = t1Strength * (Math.random()*0.025 + 0.01);
+    const t2Chance = t2Strength * (Math.random()*0.025 + 0.01);
+
+    if(Math.random() < t1Chance) t1Goals++;
+    if(Math.random() < t2Chance) t2Goals++;
+
+    // Sürpriz gol çok nadir, DDA yok
+    if(Math.random() < 0.0005) t1Goals++;
+    if(Math.random() < 0.0005) t2Goals++;
+  }
+
+  let winner='';
+  if(t1Goals>t2Goals) winner = t1+" kazandı!";
+  else if(t2Goals>t1Goals) winner = t2+" kazandı!";
+  else winner = "Berabere!";
+
+  resultDiv.innerHTML = `<strong>${t1} ${t1Goals} - ${t2Goals} ${t2}</strong><br>${winner}`;
+}
+
+simulateBtn.addEventListener('click',simulateMatch);
+</script>
+</body>
+</html>
